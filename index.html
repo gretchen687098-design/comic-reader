@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>我的漫画架</title>
+<meta name="claude:search" content="漫画阅读器 / comic and manga reader for iPad. Import CBZ, ZIP, CBR, RAR, PDF, EPUB files or images onto a bookshelf, then read with page turning, double-page spreads, right-to-left order or vertical webtoon scrolling. Remembers progress and bookmarks. Pink pulp-paper shelf with screentone dots.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="漫画架">
+<link rel="apple-touch-icon" href="icons/180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="shelf">
+  <header>
+    <div class="row">
+      <button id="up" class="ic" aria-label="返回书架" hidden><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button>
+      <h1 id="title">书架</h1>
+      <button id="adddir" class="ghost">导入文件夹</button>
+      <button id="add" class="solid">导入</button>
+    </div>
+    <section id="hero" hidden>
+      <div id="hcover"></div>
+      <div><h2 id="htitle"></h2><p id="hstate"></p><i id="hbar" class="bar"></i><button id="hgo" class="solid">继续看</button></div>
+    </section>
+  </header>
+  <main>
+    <p id="warnbox" hidden>这个浏览器不允许保存数据，导入的漫画无法留下。请关闭无痕浏览后重试。</p>
+    <div class="tools">
+      <input id="find" type="search" placeholder="搜索书名" aria-label="搜索书名">
+      <select id="sort" aria-label="排序"><option value="recent">最近看过</option><option value="added">最近导入</option><option value="name">按名称</option></select>
+      <button id="drop" class="ghost" hidden>删除整套</button>
+    </div>
+    <div id="grid"></div>
+    <p id="none" hidden></p>
+    <p id="space"></p>
+  </main>
+</div>
+<input id="pick" type="file" multiple hidden>
+<input id="pickdir" type="file" webkitdirectory multiple hidden>
+
+<div id="busy" role="status" hidden><b>正在导入</b><span id="busymsg"></span></div>
+
+<div id="reader" hidden>
+  <div id="stage"></div><div id="scroller" hidden></div>
+  <div id="warm"></div><div id="dim"></div>
+  <div class="top">
+    <button id="back" class="ic" aria-label="返回书架"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button>
+    <b id="name"></b>
+    <button id="mark" class="ic" aria-label="书签" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-5-6 5z"/></svg></button>
+    <button id="toc" class="ic" aria-label="目录和书签"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <button id="opts" class="ic" aria-label="阅读设置"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button>
+  </div>
+  <div class="bottom"><span id="where"></span><input id="seek" type="range" min="0" value="0" aria-label="跳到某页"></div>
+  <div id="panel" hidden>
+    <label>翻页方式</label><div class="seg" data-k="mode"><button value="auto">自动</button><button value="single">单页</button><button value="double">双页</button><button value="scroll">条漫</button></div>
+    <div data-for="paged">
+      <label>阅读方向</label><div class="seg" data-k="dir"><button value="rtl">从右往左</button><button value="ltr">从左往右</button></div>
+      <label>页面大小</label><div class="seg" data-k="fit"><button value="page">整页</button><button value="width">撑满宽度</button></div>
+      <label class="sw" for="s1">封面单独一页<input id="s1" type="checkbox" data-k="offset"></label>
+      <label class="sw" for="s2">竖屏时拆开跨页<input id="s2" type="checkbox" data-k="split"></label>
+      <label class="sw" for="s3">裁掉白边<input id="s3" type="checkbox" data-k="crop"></label>
+      <label class="sw" for="s4">翻页动画<input id="s4" type="checkbox" data-k="anim"></label>
+    </div>
+    <div data-for="scroll"><label for="s5">条漫宽度</label><input id="s5" type="range" min="40" max="100" step="5" data-k="width"></div>
+    <label>背景</label><div class="seg" data-k="bg"><button value="black">黑</button><button value="grey">灰</button><button value="white">白</button></div>
+    <label for="s6">调暗</label><input id="s6" type="range" min="0" max="80" data-k="dim">
+    <label for="s7">暖色护眼</label><input id="s7" type="range" min="0" max="80" data-k="warm">
+  </div>
+  <div id="note" role="status" hidden></div>
+</div>
+
+<dialog id="tocbox"><h2>目录</h2><div id="chaps" class="list"></div><h2>书签</h2><div id="marks" class="list"></div><div class="acts"><button class="solid" data-close>关闭</button></div></dialog>
+<dialog id="end"><h2>看完了</h2><p id="endname"></p><div class="acts"><button id="endback" class="ghost">回书架</button><button id="endnext" class="solid">看下一本</button></div></dialog>
+<dialog id="editbox"><form id="editform"><h2>管理漫画</h2><label for="etitle">书名</label><input id="etitle"><label for="eseries">所属系列</label><input id="eseries" list="serieslist"><datalist id="serieslist"></datalist><p>系列名相同的漫画会收在一起。</p><div class="acts"><button type="button" id="edel" class="ghost red">删除</button><button type="button" id="eread" class="ghost"></button><button type="button" id="ecancel" class="ghost">取消</button><button class="solid">保存</button></div></form></dialog>
+<dialog id="errbox"><h2 id="errsum"></h2><ul id="errs"></ul><div class="acts"><button class="solid" data-close>知道了</button></div></dialog>
+<dialog id="askbox"><h2>确认删除</h2><p id="askmsg"></p><div class="acts"><button class="ghost" data-close>取消</button><button id="askyes" class="solid">删除</button></div></dialog>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
